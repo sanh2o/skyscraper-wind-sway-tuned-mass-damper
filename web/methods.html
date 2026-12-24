@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Methods · Supertall Sway &amp; Giant Pendulum Math</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Methodology &amp; Limits · #427</div>
+  <h1>How Supertall Sway &amp; Giant Pendulum Math is computed</h1>
+  <p class="thesis">Empirical supertall period rule T₁ ≈ H / 46 (s) and resonant wind-acceleration damping response scaling as 1 / √(ζ_total) with and without a Tuned Mass Damper.</p>
+</section>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Core equations</h3>
+  <p class="mono" style="font-size:13px;line-height:1.75;background:var(--alt);padding:12px 14px;border-radius:6px;overflow-x:auto;margin:0">T₁ ≈ H / 46   [seconds, classic empirical supertall rule]<br>f₁ = 1 / T₁   [Hz]<br>a_ratio = sqrt(ζ_bare / (ζ_bare + ζ_TMD))   [resonant response reduction]</p>
+</div>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Data &amp; parameter sources</h3>
+  <ul style="margin:0;padding-left:18px"><li><strong>ISO 10137 (2007):</strong> Serviceability of buildings against vibration — indicative residential/office perception thresholds.</li><li><strong>Taipei 101 structural specs:</strong> 508 m height, ~660-tonne Tuned Mass Damper hung between Floors 87 and 92 (~11.5 m cable), structural design period <strong>6.8 s</strong>.</li><li><strong>Academia Sinica (2016):</strong> Measured Taipei 101 fundamental sway period of <strong>~6.7 s</strong> (vs. naive empirical H/46 = 11.0 s), reflecting stiff outrigger/mega-column core construction.</li></ul>
+</div>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Validation &amp; reproducibility</h3>
+  <p style="margin:0">Pure ES-module math engine verified by automated Node unit tests (<code>node --test tests/model.test.mjs</code>), domain invariants (<code>python3 scripts/qa_domain.py</code>), deterministic CSV/Markdown output (<code>node scripts/results.mjs</code>), and headless Chromium checks at desktop and mobile viewports. Zero LLM calls run in this pipeline.</p>
+</div>
+<div class="card panel">
+  <h3>What this calculation cannot say</h3>
+  <ul style="margin:0;padding-left:18px"><li>T ≈ H / 46 is an empirical rule of thumb; stiff outrigger cores and mega-columns (Taipei 101 ~6.7–6.8 s, Burj Khalifa ~11.3 s) run significantly faster than H/46, while tapered crowns shed vortices far better than flat prisms.</li></ul>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { renderChrome } from './js/kit.js';
+renderChrome({"brandMain": "T ≈ H / 46", "brandSub": "Skyscraper Wind-Sway Audit", "repo": "https://github.com/sanh2o/skyscraper-wind-sway-tuned-mass-damper", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "meth", "footerHtml": "<span>Open data &amp; first principles</span><span>MIT License</span>"});
+</script>
+</body></html>

@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Supertall Sway &amp; Giant Pendulum Math</title>
+<meta name="description" content="Why does a 500 m skyscraper hang a 660-tonne golden ball inside its attic — and how far does the penthouse sway?">
+<meta property="og:title" content="Supertall Sway &amp; Giant Pendulum Math">
+<meta property="og:description" content="Why does a 500 m skyscraper hang a 660-tonne golden ball inside its attic — and how far does the penthouse sway?">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #427 · Bizarre urban, transit &amp; megaproject thought experiments · ExecutableStandards · AE · US · JP · IN · CN</div>
+  <h1>Why does a 500 m skyscraper hang a 660-tonne golden ball inside its attic — and how far does the penthouse sway?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters…</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Natural sway period (seconds): H/46 rule vs. measured/design</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Taller towers sway slower — mimicking a gentle ship deck — yet stiff outrigger cores (Taipei 101, Burj Khalifa) swing far faster than the naive H/46 rule.</p>
+</div>
+<div class="card panel" style="margin:16px 0">
+  <div class="sec-h"><h3 style="margin:0">Indicative supertall fundamental sway periods</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="grid g2" style="margin:16px 0">
+  <div class="callout teal" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px">Ponder &amp; Commentate</div>
+    <p>Modern supertalls rarely risk snapping in wind — they risk making billionaires nauseous. Above 400 m, structural engineers spend more steel fighting <em>motion sickness</em> than fighting collapse.</p><p>Taipei 101&#x27;s 660-tonne golden sphere isn&#x27;t decoration: hung on ~11.5 m cables between Floors 87 and 92, it leans opposite the wind to match the tower&#x27;s <strong>6.7–6.8 s</strong> measured/design sway — roughly 40% stiffer than naive H/46 (11.0 s).</p>
+  </div>
+  <div class="callout" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px;color:#8a6115">Make It Useful · Rule of Thumb</div>
+    <ul style='margin:0;padding-left:18px'><li>When evaluating skyscrapers, always check the ISO 10137 peak acceleration limit (~10–15 milli-g for residential towers).</li><li>A Tuned Mass Damper tuned to ~98% of the tower&#x27;s natural frequency turns a queasy penthouse into solid ground.</li></ul>
+  </div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { naturalPeriodSec, dampingReduction, tmdPendulumLengthM } from './js/model.js';
+renderChrome({"brandMain": "T ≈ H / 46", "brandSub": "Skyscraper Wind-Sway Audit", "repo": "https://github.com/sanh2o/skyscraper-wind-sway-tuned-mass-damper", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "home", "footerHtml": "<span>Open-data &amp; first-principles audit</span><span>MIT License</span>"});
+const data = await (await fetch('./data/study.json')).json();
+const rows = data.towers.map(t => { const T = naturalPeriodSec(t.h_m); const effT = t.measured_s ?? T; return { ...t, T, effT, f: 1 / effT, pend: tmdPendulumLengthM(effT), pendRule: tmdPendulumLengthM(T) }; });
+const tmdCut = (1 - dampingReduction(1.0, 2.0)) * 100;
+document.getElementById('thesis').innerHTML = `The naive <strong>H/46 rule</strong> predicts <strong>${fmt.n(rows[3].T, 1)} s</strong> (${fmt.n(rows[3].pendRule, 1)} m cable) for 508 m <strong>Taipei 101</strong> — yet its stiff mega-column core actually sways at <strong>6.7–6.8 s</strong> (<strong>${fmt.n(rows[3].pend, 1)} m</strong> cable spanning Floors 87–92)! Adding a <strong>+2% damping TMD</strong> trims peak acceleration by <strong>${fmt.n(tmdCut, 0)}%</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>${fmt.n(rows[3].measured_s, 1)} s</b><span>Taipei 101 design (~6.7 s meas.)</span></div><div class="kpi warn"><b>${fmt.n(rows[3].T, 1)} s</b><span>Naive H/46 rule</span></div><div class="kpi"><b>${fmt.n(rows[3].pend, 1)} m</b><span>Actual pendulum cable</span></div><div class="kpi good"><b>−${fmt.n(tmdCut, 0)}%</b><span>Peak accel with TMD</span></div>`;
+const W = 680, H = 228, sx = scale(0, 20, 185, W - 78);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+svg('rect', { x: 185, y: 4, width: 14, height: 8, rx: 2, fill: COL.ochre }, g);
+text(g, 204, 12, 'Naive H/46 rule', { 'font-size': 10, fill: '#4f5a60' });
+svg('rect', { x: 315, y: 4, width: 14, height: 8, rx: 2, fill: COL.teal }, g);
+text(g, 334, 12, 'Measured / design period', { 'font-size': 10, fill: '#4f5a60' });
+rows.forEach((r, i) => {
+  const y = 26 + i * 38;
+  text(g, 177, y + 18, r.name, { 'text-anchor': 'end', 'font-size': 10 });
+  const b = svg('rect', { x: 185, y: y + 2, width: Math.max(3, sx(r.T) - 185), height: r.measured_s ? 12 : 20, rx: 2, fill: COL.ochre }, g);
+  text(g, sx(r.T) + 6, y + (r.measured_s ? 12 : 16), `${fmt.n(r.T, 1)} s (H/46)`, { class: 'lbl', 'font-size': 10 });
+  hover(b, `<b>${r.name}</b><br>H/46 rule: ${fmt.n(r.T, 1)} s · Pendulum: ${fmt.n(r.pendRule, 1)} m`);
+  if (r.measured_s) {
+    const bm = svg('rect', { x: 185, y: y + 16, width: Math.max(3, sx(r.measured_s) - 185), height: 12, rx: 2, fill: COL.teal }, g);
+    text(g, sx(r.measured_s) + 6, y + 26, `${fmt.n(r.measured_s, 1)} s actual`, { class: 'lbl', 'font-size': 10, fill: COL.teal });
+    hover(bm, `<b>${r.name} (actual/design)</b><br>${fmt.n(r.measured_s, 1)} s (${fmt.n(1 / r.measured_s, 3)} Hz) · Cable: ${fmt.n(r.pend, 1)} m`);
+  }
+});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Tower</th><th class="n">H (m)</th><th class="n">H/46 (s)</th><th class="n">Meas. (s)</th><th class="n">Cable L</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r.name}</td><td class="n">${r.h_m}</td><td class="n">${fmt.n(r.T, 1)}</td><td class="n">${r.measured_s ? fmt.n(r.measured_s, 1) : '—'}</td><td class="n">${fmt.n(r.pend, 1)} m</td></tr>`).join('') + `</tbody>`;
+</script>
+</body></html>
